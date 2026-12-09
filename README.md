@@ -80,11 +80,13 @@ Próximas mejoras planeadas: publicaciones de "busco compañero", postulaciones,
 
 ### 🌐 Aplicación publicada
 
-[Abrir la aplicación]()
+https://cuadra-85xn.onrender.com
+
+Usuario de prueba: `admin` · Contraseña: `admin123`
 
 ### 🎥 Video de demostración
 
-[Ver el video de demostración]()
+https://youtu.be/z20BVmVjpNI
 
 ### 📸 Capturas
 
