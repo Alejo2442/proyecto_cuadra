@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge_deporte, anillo, estado %}
+{% block titulo %}{{ publicacion.titulo }} | Cuadra{% endblock %}
+{% block contenido %}
+<p class="miga"><a href="{{ url_for('feed.para_ti') }}">Para ti</a> › {{ publicacion.titulo }}</p>
+<div class="cabecera-pagina">
+    <div>
+        <h1 class="titulo-panel">{{ publicacion.titulo }}</h1>
+        <p class="subtitulo">Publicado por <strong>{{ publicacion.autor.usuario }}</strong> {{ badge_deporte(publicacion.deporte) }}</p>
+    </div>
+    {% if compatibilidad %}{{ anillo(compatibilidad.total) }}{% endif %}
+</div>
+
+<div class="panel-card resumen">
+    <div class="dato"><small>Fecha y hora</small><strong>{{ publicacion.fecha_hora|fecha }}</strong></div>
+    <div class="dato"><small>Zona</small><strong>{{ publicacion.zona.ciudad.nombre }} · {{ publicacion.zona.nombre }}</strong></div>
+    <div class="dato"><small>Nivel buscado</small><strong>{{ publicacion.nivel.nombre }}</strong></div>
+    <div class="dato"><small>Cupos libres</small><strong>{{ publicacion.cupos_libres() }} de {{ publicacion.cupos }}</strong></div>
+    <div class="dato"><small>Estado</small>{{ estado(publicacion.estado) }}</div>
+</div>
+
+{% if publicacion.descripcion %}
+<div class="panel-card panel-cuerpo" style="margin-bottom: 20px;">{{ publicacion.descripcion }}</div>
+{% endif %}
+
+{% if compatibilidad %}
+<div class="panel-card" style="margin-bottom: 20px;">
+    <div class="desglose">
+        <div class="componente"><small>Nivel</small><strong>{{ compatibilidad.nivel }}</strong></div>
+        <div class="componente"><small>Zona</small><strong>{{ compatibilidad.zona }}</strong></div>
+        <div class="componente"><small>Horario</small><strong>{{ compatibilidad.horario }}</strong></div>
+        <div class="componente"><small>Confiabilidad</small><strong>{{ compatibilidad.confiabilidad }}</strong></div>
+    </div>
+</div>
+{% endif %}
+
+<div class="panel-card panel-cuerpo">
+    {% if postulacion %}
+        <h2>Tu postulación</h2>
+        <p>Estado: {{ estado(postulacion.estado) }}</p>
+        {% if postulacion.estado == 'Aceptada' and publicacion.autor.telefono %}
+        <p>Coordina con {{ publicacion.autor.usuario }}: <a href="{{ publicacion.autor.enlace_whatsapp() }}" target="_blank" class="enlace-wa">WhatsApp {{ publicacion.autor.telefono }}</a></p>
+        {% elif postulacion.estado == 'Pendiente' %}
+        <form method="POST" action="{{ url_for('postulaciones.retirar', id=postulacion.id) }}" onsubmit="return confirm('¿Retirar tu postulación?');">
+            <button type="submit" class="btn-peligro btn-chico">Retirar postulación</button>
+        </form>
+        {% endif %}
+    {% elif candidato %}
+        <h2>Postularme</h2>
+        <form method="POST" action="{{ url_for('postulaciones.postular', publicacion_id=publicacion.id) }}">
+            <div class="campo">
+                <label for="mensaje">Mensaje para {{ publicacion.autor.usuario }} (opcional)</label>
+                <textarea id="mensaje" name="mensaje" rows="3" maxlength="200" placeholder="Ej.: Juego de arquero hace 5 años, llego puntual."></textarea>
+            </div>
+            <button type="submit" class="btn-cuadra">Postularme</button>
+        </form>
+    {% else %}
+        <p class="texto-suave">{{ motivo }}</p>
+    {% endif %}
+</div>
+{% endblock %}

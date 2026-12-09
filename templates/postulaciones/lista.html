@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge_deporte, estado %}
+{% block titulo %}Mis postulaciones | Cuadra{% endblock %}
+{% block contenido %}
+<h1 class="titulo-panel">Mis postulaciones</h1>
+<p class="subtitulo">El estado de las publicaciones a las que te postulaste.</p>
+
+<div class="panel-card">
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead>
+                <tr><th>Publicación</th><th>Fecha y hora</th><th>Autor</th><th>Estado</th><th>Asistencia</th><th class="acciones">Acciones</th></tr>
+            </thead>
+            <tbody>
+                {% for post in postulaciones %}
+                {% set p = post.publicacion %}
+                <tr>
+                    <td><strong>{{ p.titulo }}</strong> {{ badge_deporte(p.deporte) }}<span class="subtexto">{{ p.nivel.nombre }} · {{ p.zona.nombre }}</span></td>
+                    <td>{{ p.fecha_hora|fecha }}</td>
+                    <td>{{ p.autor.usuario }}</td>
+                    <td>{{ estado(post.estado) }}</td>
+                    <td>{% if post.estado == 'Aceptada' %}{{ post.texto_asistencia() }}{% else %}—{% endif %}</td>
+                    <td class="acciones">
+                        <a href="{{ url_for('feed.detalle', id=p.id) }}" class="btn-accion">Ver</a>
+                        {% if post.estado == 'Aceptada' and p.autor.telefono %}
+                        <a href="{{ p.autor.enlace_whatsapp() }}" target="_blank" class="enlace-wa">WhatsApp</a>
+                        {% elif post.estado == 'Pendiente' %}
+                        <form method="POST" action="{{ url_for('postulaciones.retirar', id=post.id) }}" class="form-en-linea"
+                              onsubmit="return confirm('¿Retirar tu postulación?');">
+                            <button type="submit" class="btn-accion borrar">Retirar</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="vacio">Todavía no te has postulado. Revisa <a href="{{ url_for('feed.para_ti') }}" class="enlace-cuadra">Para ti</a>.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

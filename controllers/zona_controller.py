@@ -3,6 +3,7 @@ from extensions import db
 from models.ciudad import Ciudad
 from models.zona import Zona
 from models.usuario import Usuario
+from models.publicacion import Publicacion
 from controllers.decoradores import admin_requerido
 
 zonas_bp = Blueprint("zonas", __name__, url_prefix="/zonas")
@@ -73,8 +74,8 @@ def editar(id):
 @admin_requerido
 def eliminar(id):
     zona = db.get_or_404(Zona, id)
-    if Usuario.query.filter_by(zona_id=id).first():
-        flash("No se puede eliminar: hay deportistas en esa zona", "error")
+    if Usuario.query.filter_by(zona_id=id).first() or Publicacion.query.filter_by(zona_id=id).first():
+        flash("No se puede eliminar: hay deportistas o publicaciones en esa zona", "error")
     else:
         db.session.delete(zona)
         db.session.commit()

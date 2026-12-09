@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge_deporte, estado %}
+{% block titulo %}Mis publicaciones | Cuadra{% endblock %}
+{% block contenido %}
+<div class="cabecera-pagina">
+    <div>
+        <h1 class="titulo-panel">Mis publicaciones</h1>
+        <p class="subtitulo">Tus búsquedas de compañero. Puedes tener hasta 3 abiertas al mismo tiempo.</p>
+    </div>
+    <a href="{{ url_for('publicaciones.crear') }}" class="btn-cuadra">+ Nueva publicación</a>
+</div>
+
+<div class="panel-card">
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead>
+                <tr><th>Publicación</th><th>Fecha y hora</th><th>Cupos ocupados</th><th>Pendientes</th><th>Estado</th><th class="acciones">Acciones</th></tr>
+            </thead>
+            <tbody>
+                {% for p in publicaciones %}
+                <tr>
+                    <td><strong>{{ p.titulo }}</strong><span class="subtexto">{{ p.deporte.nombre }} · {{ p.nivel.nombre }} · {{ p.zona.nombre }}</span></td>
+                    <td>{{ p.fecha_hora|fecha }}</td>
+                    <td>{{ p.aceptadas()|length }} de {{ p.cupos }}</td>
+                    <td>{{ p.pendientes()|length }}</td>
+                    <td>{{ estado(p.estado) }}</td>
+                    <td class="acciones">
+                        <a href="{{ url_for('publicaciones.gestionar', id=p.id) }}" class="btn-accion">Postulantes</a>
+                        {% if p.estado == 'Finalizada' %}
+                        <a href="{{ url_for('publicaciones.asistencia', id=p.id) }}" class="btn-accion">Asistencia{% if p.asistencias_pendientes() %} ({{ p.asistencias_pendientes()|length }}){% endif %}</a>
+                        {% endif %}
+                        {% if p.estado == 'Abierta' %}
+                        <a href="{{ url_for('publicaciones.editar', id=p.id) }}" class="btn-accion">Editar</a>
+                        {% endif %}
+                        {% if p.estado in ['Abierta', 'Completa'] %}
+                        <form method="POST" action="{{ url_for('publicaciones.cancelar', id=p.id) }}" class="form-en-linea"
+                              onsubmit="return confirm('¿Cancelar {{ p.titulo }}?');">
+                            <button type="submit" class="btn-accion borrar">Cancelar</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="vacio">Aún no tienes publicaciones</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

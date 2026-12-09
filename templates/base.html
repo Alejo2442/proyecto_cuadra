@@ -25,10 +25,27 @@
                     <a href="{{ url_for('niveles.listar') }}" class="sidebar-link {{ 'activo' if seccion == 'niveles' }}">Niveles</a>
                     <a href="{{ url_for('ciudades.listar') }}" class="sidebar-link {{ 'activo' if seccion == 'ciudades' }}">Ciudades</a>
                     <a href="{{ url_for('zonas.listar') }}" class="sidebar-link {{ 'activo' if seccion == 'zonas' }}">Zonas</a>
+
+                    <div class="sidebar-titulo">Core</div>
+                    <a href="{{ url_for('moderacion.publicaciones') }}" class="sidebar-link {{ 'activo' if request.endpoint == 'moderacion.publicaciones' }}">Publicaciones</a>
+                    <a href="{{ url_for('moderacion.asistencia') }}" class="sidebar-link {{ 'activo' if request.endpoint == 'moderacion.asistencia' }}">Historial de asistencia</a>
                 {% else %}
-                    <a href="{{ url_for('auth.inicio') }}" class="sidebar-link activo">Inicio</a>
+                    <a href="{{ url_for('feed.para_ti') }}" class="sidebar-link {{ 'activo' if seccion == 'feed' }}">Para ti</a>
+                    <a href="{{ url_for('publicaciones.listar') }}" class="sidebar-link {{ 'activo' if seccion == 'publicaciones' }}">Mis publicaciones</a>
+                    <a href="{{ url_for('postulaciones.listar') }}" class="sidebar-link {{ 'activo' if seccion == 'postulaciones' }}">Mis postulaciones</a>
+                    <a href="{{ url_for('cuenta.ver') }}" class="sidebar-link {{ 'activo' if seccion == 'cuenta' }}">Mi perfil</a>
                 {% endif %}
             </nav>
+
+            {% if not current_user.es_admin %}
+            <form method="POST" action="{{ url_for('cuenta.cambiar_disponibilidad') }}" class="disponibilidad">
+                <span>Disponible</span>
+                <button type="submit" class="interruptor {{ 'encendido' if current_user.disponible }}"
+                        title="{{ 'Desactivar' if current_user.disponible else 'Activar' }} disponibilidad">
+                    <span class="perilla"></span>
+                </button>
+            </form>
+            {% endif %}
 
             <div class="sidebar-usuario">
                 <div class="avatar-mini">{{ current_user.usuario[0]|upper }}</div>

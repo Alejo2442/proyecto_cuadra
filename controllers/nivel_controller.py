@@ -3,6 +3,7 @@ from extensions import db
 from models.deporte import Deporte
 from models.nivel import Nivel
 from models.perfil_deportivo import PerfilDeportivo
+from models.publicacion import Publicacion
 from controllers.decoradores import admin_requerido
 
 niveles_bp = Blueprint("niveles", __name__, url_prefix="/niveles")
@@ -80,8 +81,8 @@ def editar(id):
 @admin_requerido
 def eliminar(id):
     nivel = db.get_or_404(Nivel, id)
-    if PerfilDeportivo.query.filter_by(nivel_id=id).first():
-        flash("No se puede eliminar: hay perfiles deportivos con ese nivel", "error")
+    if PerfilDeportivo.query.filter_by(nivel_id=id).first() or Publicacion.query.filter_by(nivel_id=id).first():
+        flash("No se puede eliminar: hay perfiles o publicaciones con ese nivel", "error")
     else:
         db.session.delete(nivel)
         db.session.commit()

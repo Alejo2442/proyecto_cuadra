@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado, confiabilidad %}
+{% block titulo %}Registrar asistencia | Cuadra{% endblock %}
+{% block contenido %}
+<p class="miga"><a href="{{ url_for('publicaciones.listar') }}">Mis publicaciones</a> › {{ publicacion.titulo }}</p>
+<h1 class="titulo-panel">Registrar asistencia</h1>
+<p class="subtitulo">Indica quiénes se presentaron. Esta información actualiza la confiabilidad de cada jugador.</p>
+
+<div class="panel-card resumen">
+    <div class="dato"><small>Publicación</small><strong>{{ publicacion.titulo }}</strong></div>
+    <div class="dato"><small>Fecha y hora</small><strong>{{ publicacion.fecha_hora|fecha }}</strong></div>
+    <div class="dato"><small>Zona</small><strong>{{ publicacion.zona.nombre }}</strong></div>
+    <div class="dato"><small>Participantes</small><strong>{{ publicacion.aceptadas()|length }} aceptados</strong></div>
+    <div class="dato"><small>Estado</small>{{ estado(publicacion.estado) }}</div>
+</div>
+
+<form method="POST" class="panel-card">
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead>
+                <tr><th>Jugador</th><th>Nivel</th><th>Confiabilidad actual</th><th>Asistencia</th></tr>
+            </thead>
+            <tbody>
+                {% for post in publicacion.aceptadas() %}
+                {% set perfil = post.usuario.perfil_en(publicacion.deporte_id) %}
+                <tr>
+                    <td>
+                        <div class="con-avatar">
+                            <div class="avatar-mini">{{ post.usuario.usuario[0]|upper }}</div>
+                            <span>{{ post.usuario.usuario }}<span class="subtexto">{{ perfil.posicion if perfil and perfil.posicion }}</span></span>
+                        </div>
+                    </td>
+                    <td>{{ perfil.nivel.nombre if perfil else '—' }}</td>
+                    <td>{{ confiabilidad(post.usuario) }}</td>
+                    <td>
+                        <div class="opciones-asistencia">
+                            <input type="radio" id="si_{{ post.id }}" name="asistio_{{ post.id }}" value="si" {{ 'checked' if post.asistio == true }}>
+                            <label for="si_{{ post.id }}" class="si">✓ Se presentó</label>
+                            <input type="radio" id="no_{{ post.id }}" name="asistio_{{ post.id }}" value="no" {{ 'checked' if post.asistio == false }}>
+                            <label for="no_{{ post.id }}" class="no">✕ No se presentó</label>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="vacio">Esta publicación no tuvo participantes aceptados</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% set faltan = publicacion.asistencias_pendientes()|length %}
+    {% if faltan %}
+    <div class="aviso">⚠ Falta registrar la asistencia de {{ faltan }} jugador{{ 'es' if faltan > 1 }}.</div>
+    {% endif %}
+    {% if publicacion.aceptadas() %}
+    <div class="panel-cabecera" style="justify-content: flex-end;">
+        <a href="{{ url_for('publicaciones.listar') }}" class="btn-borde">Cancelar</a>
+        <button type="submit" class="btn-cuadra">Guardar asistencia</button>
+    </div>
+    {% endif %}
+</form>
+{% endblock %}

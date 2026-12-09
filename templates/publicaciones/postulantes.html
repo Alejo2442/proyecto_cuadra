@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado, confiabilidad, barra %}
+{% block titulo %}{{ publicacion.titulo }} | Cuadra{% endblock %}
+{% block contenido %}
+<p class="miga"><a href="{{ url_for('publicaciones.listar') }}">Mis publicaciones</a> › {{ publicacion.titulo }}</p>
+<h1 class="titulo-panel" style="margin-bottom: 20px;">{{ publicacion.titulo }}</h1>
+
+<div class="panel-card resumen">
+    <div class="dato"><small>Deporte</small><strong>{{ publicacion.deporte.nombre }}</strong></div>
+    <div class="dato"><small>Fecha y hora</small><strong>{{ publicacion.fecha_hora|fecha }}</strong></div>
+    <div class="dato"><small>Zona</small><strong>{{ publicacion.zona.nombre }}</strong></div>
+    <div class="dato"><small>Nivel buscado</small><strong>{{ publicacion.nivel.nombre }}</strong></div>
+    <div class="dato"><small>Cupos ocupados</small><strong>{{ publicacion.aceptadas()|length }} de {{ publicacion.cupos }}</strong></div>
+    <div class="dato"><small>Estado</small>{{ estado(publicacion.estado) }}</div>
+    <div class="acciones-resumen">
+        {% if publicacion.estado == 'Finalizada' %}
+        <a href="{{ url_for('publicaciones.asistencia', id=publicacion.id) }}" class="btn-cuadra">Registrar asistencia</a>
+        {% endif %}
+        {% if publicacion.estado in ['Abierta', 'Completa'] %}
+        <form method="POST" action="{{ url_for('publicaciones.cancelar', id=publicacion.id) }}"
+              onsubmit="return confirm('¿Cancelar esta publicación?');">
+            <button type="submit" class="btn-peligro">Cancelar publicación</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="panel-card">
+    <div class="panel-cabecera">
+        <strong>Postulantes ({{ filas|length }})</strong>
+        <span class="texto-suave">Ordenados por compatibilidad</span>
+    </div>
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead>
+                <tr><th>Jugador</th><th>Nivel</th><th>Compatibilidad</th><th>Confiabilidad</th><th>Mensaje</th><th class="acciones">Acciones</th></tr>
+            </thead>
+            <tbody>
+                {% for f in filas %}
+                {% set post = f.postulacion %}
+                {% set perfil = post.usuario.perfil_en(publicacion.deporte_id) %}
+                <tr>
+                    <td>
+                        <div class="con-avatar">
+                            <div class="avatar-mini">{{ post.usuario.usuario[0]|upper }}</div>
+                            <span>{{ post.usuario.usuario }}
+                                <span class="subtexto">{{ (perfil.posicion ~ ' · ') if perfil and perfil.posicion }}{{ post.usuario.zona.nombre if post.usuario.zona }}</span>
+                            </span>
+                        </div>
+                    </td>
+                    <td>{{ perfil.nivel.nombre if perfil else '—' }}</td>
+                    <td>{{ barra(f.compatibilidad.total) }}</td>
+                    <td>{{ confiabilidad(post.usuario) }}</td>
+                    <td>{{ post.mensaje or '—' }}</td>
+                    <td class="acciones">
+                        {% if post.estado == 'Pendiente' and publicacion.estado == 'Abierta' %}
+                        <form method="POST" action="{{ url_for('publicaciones.decidir', id=post.id, accion='aceptar') }}" class="form-en-linea">
+                            <button type="submit" class="btn-cuadra btn-chico">Aceptar</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('publicaciones.decidir', id=post.id, accion='rechazar') }}" class="form-en-linea">
+                            <button type="submit" class="btn-peligro btn-chico">Rechazar</button>
+                        </form>
+                        {% elif post.estado == 'Aceptada' %}
+                        {{ estado('Aceptada') }}
+                        {% if post.usuario.telefono %}<a href="{{ post.usuario.enlace_whatsapp() }}" target="_blank" class="enlace-wa">WhatsApp</a>{% endif %}
+                        {% else %}
+                        {{ estado(post.estado) }}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="vacio">Todavía no hay postulantes</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

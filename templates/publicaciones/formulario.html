@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Editar' if publicacion else 'Nueva' }} publicación | Cuadra{% endblock %}
+{% block contenido %}
+<div class="form-card ancho">
+    <h2 class="titulo-login">{{ 'Editar publicación' if publicacion else 'Nueva publicación' }}</h2>
+    <form method="POST">
+        <div class="campo">
+            <label for="titulo">Título</label>
+            <input type="text" id="titulo" name="titulo" value="{{ datos.titulo or '' }}" placeholder="Ej.: Falta 1 arquero">
+        </div>
+        <div class="fila-campos">
+            <div class="campo">
+                <label for="deporte">Deporte</label>
+                <select name="deporte_id" id="deporte">
+                    <option value="">-- Selecciona un deporte --</option>
+                    {% for d in deportes %}
+                    <option value="{{ d.id }}" {{ 'selected' if d.id|string == datos.deporte_id|string }}>{{ d.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="campo">
+                <label for="nivel">Nivel buscado</label>
+                <select name="nivel_id" id="nivel">
+                    <option value="">-- Selecciona un nivel --</option>
+                    {% for n in niveles %}
+                    <option value="{{ n.id }}" {{ 'selected' if n.id|string == datos.nivel_id|string }}>{{ n.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="campo">
+                <label for="ciudad">Ciudad</label>
+                <select name="ciudad_id" id="ciudad">
+                    <option value="">-- Selecciona una ciudad --</option>
+                    {% for c in ciudades %}
+                    <option value="{{ c.id }}" {{ 'selected' if c.id|string == datos.ciudad_id|string }}>{{ c.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="campo">
+                <label for="zona">Zona</label>
+                <select name="zona_id" id="zona">
+                    <option value="">-- Selecciona una zona --</option>
+                    {% for z in zonas %}
+                    <option value="{{ z.id }}" {{ 'selected' if z.id|string == datos.zona_id|string }}>{{ z.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="campo">
+                <label for="fecha_hora">Fecha y hora</label>
+                <input type="datetime-local" id="fecha_hora" name="fecha_hora" value="{{ datos.fecha_hora or '' }}">
+            </div>
+            <div class="campo">
+                <label for="cupos">Cupos</label>
+                <input type="number" id="cupos" name="cupos" value="{{ datos.cupos or '' }}" placeholder="Cuántos jugadores necesitas">
+            </div>
+        </div>
+        <div class="campo">
+            <label for="descripcion">Descripción (opcional)</label>
+            <textarea id="descripcion" name="descripcion" rows="3" maxlength="300">{{ datos.descripcion or '' }}</textarea>
+        </div>
+        <div class="botones">
+            <button type="submit" class="btn-cuadra">{{ 'Guardar cambios' if publicacion else 'Publicar' }}</button>
+            <a href="{{ url_for('publicaciones.listar') }}" class="btn-secundario">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    enlazarListas("deporte", "nivel", "{{ url_for('api.niveles_de_deporte', id=0) }}");
+    enlazarListas("ciudad", "zona", "{{ url_for('api.zonas_de_ciudad', id=0) }}");
+</script>
+{% endblock %}

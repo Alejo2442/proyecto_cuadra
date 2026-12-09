@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge_deporte, confiabilidad %}
+{% block titulo %}Mi perfil | Cuadra{% endblock %}
+{% block contenido %}
+<h1 class="titulo-panel">Mi perfil</h1>
+<p class="subtitulo">Estos datos usa el motor para calcular tu compatibilidad.</p>
+
+<div class="panel-card resumen">
+    <div class="dato"><small>Usuario</small><strong>{{ current_user.usuario }}</strong></div>
+    <div class="dato"><small>Disponibilidad</small><strong>{{ 'Disponible' if current_user.disponible else 'No disponible' }}</strong></div>
+    <div class="dato"><small>Actividad</small><strong>{{ 'Activo' if current_user.esta_activo() else 'Inactivo' }}</strong></div>
+    <div class="dato"><small>Confiabilidad</small>{{ confiabilidad(current_user) }}</div>
+</div>
+
+<div class="grilla-dos">
+    <div class="panel-card panel-cuerpo">
+        <h2>Zona, horario y contacto</h2>
+        <form method="POST" action="{{ url_for('cuenta.ver') }}">
+            <div class="campo">
+                <label for="ciudad">Ciudad</label>
+                <select name="ciudad_id" id="ciudad">
+                    <option value="">-- Selecciona una ciudad --</option>
+                    {% for c in ciudades %}
+                    <option value="{{ c.id }}" {{ 'selected' if c.id|string == datos.ciudad_id|string }}>{{ c.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="campo">
+                <label for="zona">Zona</label>
+                <select name="zona_id" id="zona">
+                    <option value="">-- Selecciona una zona --</option>
+                    {% for z in zonas %}
+                    <option value="{{ z.id }}" {{ 'selected' if z.id|string == datos.zona_id|string }}>{{ z.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="campo">
+                <label for="franja">Franja horaria preferida</label>
+                <select name="franja" id="franja">
+                    <option value="">-- Selecciona una franja --</option>
+                    {% for f in franjas %}
+                    <option value="{{ f }}" {{ 'selected' if f == datos.franja }}>{{ f }}</option>
+                    {% endfor %}
+                </select>
+                <div class="ayuda">Mañana: antes de las 12:00 · Tarde: de 12:00 a 18:00 · Noche: desde las 18:00</div>
+            </div>
+            <div class="campo">
+                <label for="telefono">Teléfono (WhatsApp)</label>
+                <input type="text" id="telefono" name="telefono" value="{{ datos.telefono or '' }}" placeholder="09XXXXXXXX">
+                <div class="ayuda">Solo lo ven los jugadores que aceptes y los autores que te acepten.</div>
+            </div>
+            <button type="submit" class="btn-cuadra">Guardar datos</button>
+        </form>
+    </div>
+
+    <div class="panel-card panel-cuerpo">
+        <h2>Mis deportes</h2>
+        <table class="tabla" style="margin-bottom: 20px;">
+            {% for p in current_user.perfiles %}
+            <tr>
+                <td>{{ badge_deporte(p.deporte) }}</td>
+                <td><strong>{{ p.nivel.nombre }}</strong><span class="subtexto">{{ p.posicion or '' }}{{ (' · ' ~ p.peso ~ ' kg') if p.peso }}</span></td>
+                <td class="acciones">
+                    <a href="{{ url_for('cuenta.editar_deporte', id=p.id) }}" class="btn-accion">Editar</a>
+                    <form method="POST" action="{{ url_for('cuenta.eliminar_deporte', id=p.id) }}" class="form-en-linea"
+                          onsubmit="return confirm('¿Quitar {{ p.deporte.nombre }} de tu perfil?');">
+                        <button type="submit" class="btn-accion borrar">Quitar</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td class="vacio">Agrega al menos un deporte para recibir sugerencias.</td></tr>
+            {% endfor %}
+        </table>
+
+        <h2>{{ 'Editar ' ~ perfil_editado.deporte.nombre if perfil_editado else 'Agregar deporte' }}</h2>
+        <form method="POST" action="{{ url_for('cuenta.guardar_deporte', id=perfil_editado.id) if perfil_editado else url_for('cuenta.guardar_deporte') }}">
+            <div class="fila-campos">
+                <div class="campo">
+                    <label for="deporte">Deporte</label>
+                    <select name="deporte_id" id="deporte">
+                        <option value="">-- Deporte --</option>
+                        {% for d in deportes %}
+                        <option value="{{ d.id }}" {{ 'selected' if d.id|string == datos_deporte.deporte_id|string }}>{{ d.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="nivel">Nivel</label>
+                    <select name="nivel_id" id="nivel">
+                        <option value="">-- Nivel --</option>
+                        {% for n in niveles %}
+                        <option value="{{ n.id }}" {{ 'selected' if n.id|string == datos_deporte.nivel_id|string }}>{{ n.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="posicion">Posición (opcional)</label>
+                    <input type="text" id="posicion" name="posicion" value="{{ datos_deporte.posicion or '' }}">
+                </div>
+                <div class="campo">
+                    <label for="peso">Peso en kg (opcional)</label>
+                    <input type="text" id="peso" name="peso" value="{{ datos_deporte.peso or '' }}">
+                </div>
+            </div>
+            <div class="botones">
+                <button type="submit" class="btn-cuadra">{{ 'Guardar' if perfil_editado else 'Agregar' }}</button>
+                {% if perfil_editado %}<a href="{{ url_for('cuenta.ver') }}" class="btn-secundario">Cancelar</a>{% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    enlazarListas("ciudad", "zona", "{{ url_for('api.zonas_de_ciudad', id=0) }}");
+    enlazarListas("deporte", "nivel", "{{ url_for('api.niveles_de_deporte', id=0) }}");
+</script>
+{% endblock %}

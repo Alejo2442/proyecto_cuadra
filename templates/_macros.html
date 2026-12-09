@@ -1,0 +1,29 @@
+{% macro badge_deporte(deporte) -%}
+<span class="badge-deporte {{ 'jiu-jitsu' if 'Jiu' in deporte.nombre }}">{{ deporte.nombre }}</span>
+{%- endmacro %}
+
+{% macro estado(texto) -%}
+<span class="estado estado-{{ texto|lower|replace('ó','o') }}">{{ texto }}</span>
+{%- endmacro %}
+
+{% macro confiabilidad(usuario) -%}
+{% set presentes, registradas = usuario.historial_asistencia() %}
+{% if registradas == 0 %}
+<span class="confi nuevo">Nuevo</span><span class="subtexto">100% inicial</span>
+{% else %}
+{% set valor = (presentes / registradas * 100)|round|int %}
+<span class="confi {{ 'alta' if valor >= 80 else ('media' if valor >= 50 else 'baja') }}">{{ valor }}%</span><span class="subtexto">{{ presentes }} de {{ registradas }}</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro anillo(valor) -%}
+<div class="compat-caja">
+    <div class="anillo" style="--valor: {{ valor }}"><span>{{ valor }}%</span></div>
+    <small>Compatibilidad</small>
+</div>
+{%- endmacro %}
+
+{% macro barra(valor) -%}
+<strong>{{ valor }}%</strong>
+<div class="barra {{ '' if valor >= 80 else ('media' if valor >= 50 else 'baja') }}"><div style="width: {{ valor }}%"></div></div>
+{%- endmacro %}

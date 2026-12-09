@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge_deporte, estado %}
+{% block titulo %}Publicaciones | Cuadra{% endblock %}
+{% block contenido %}
+<h1 class="titulo-panel">Publicaciones</h1>
+<p class="subtitulo">Todas las publicaciones del sistema. Cancela las que tengan contenido inapropiado.</p>
+
+<div class="panel-card">
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead>
+                <tr><th>Publicación</th><th>Autor</th><th>Fecha y hora</th><th>Cupos</th><th>Estado</th><th class="acciones">Acciones</th></tr>
+            </thead>
+            <tbody>
+                {% for p in publicaciones %}
+                <tr>
+                    <td><strong>{{ p.titulo }}</strong> {{ badge_deporte(p.deporte) }}<span class="subtexto">{{ p.descripcion or '' }}</span></td>
+                    <td>{{ p.autor.usuario }}</td>
+                    <td>{{ p.fecha_hora|fecha }}</td>
+                    <td>{{ p.aceptadas()|length }} de {{ p.cupos }}</td>
+                    <td>{{ estado(p.estado) }}</td>
+                    <td class="acciones">
+                        {% if p.estado in ['Abierta', 'Completa'] %}
+                        <form method="POST" action="{{ url_for('moderacion.cancelar', id=p.id) }}" class="form-en-linea"
+                              onsubmit="return confirm('¿Cancelar {{ p.titulo }}?');">
+                            <button type="submit" class="btn-accion borrar">Cancelar</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="vacio">No hay publicaciones</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

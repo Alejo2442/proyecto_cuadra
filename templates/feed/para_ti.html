@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge_deporte, anillo %}
+{% block titulo %}Para ti | Cuadra{% endblock %}
+{% block contenido %}
+<div class="cabecera-pagina">
+    <div>
+        <h1 class="titulo-panel">Para ti</h1>
+        <p class="subtitulo">Publicaciones ordenadas según tu compatibilidad</p>
+    </div>
+    <a href="{{ url_for('publicaciones.crear') }}" class="btn-cuadra">+ Nueva publicación</a>
+</div>
+
+<form method="GET" class="panel-card filtros">
+    <div class="campo">
+        <label for="deporte_id">Deporte</label>
+        <select name="deporte_id" id="deporte_id">
+            <option value="">Todos</option>
+            {% for d in deportes %}
+            <option value="{{ d.id }}" {{ 'selected' if d.id == filtros.deporte_id }}>{{ d.nombre }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="campo">
+        <label for="zona_id">Zona</label>
+        <select name="zona_id" id="zona_id">
+            <option value="">Todas</option>
+            {% for z in zonas %}
+            <option value="{{ z.id }}" {{ 'selected' if z.id == filtros.zona_id }}>{{ z.ciudad.nombre }} · {{ z.nombre }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="campo">
+        <label for="periodo">Fecha</label>
+        <select name="periodo" id="periodo">
+            {% for valor, texto in periodos %}
+            <option value="{{ valor }}" {{ 'selected' if valor == filtros.periodo }}>{{ texto }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn-borde">Filtrar</button>
+</form>
+
+{% if not current_user.disponible %}
+<div class="panel-card vacio-grande">Tu estado es <strong>No disponible</strong>. Actívalo en el menú lateral para ver publicaciones compatibles.</div>
+{% elif not current_user.perfiles %}
+<div class="panel-card vacio-grande">Aún no tienes deportes en tu perfil. <a href="{{ url_for('cuenta.ver') }}" class="enlace-cuadra">Agrega fútbol o jiu-jitsu</a> para recibir sugerencias.</div>
+{% else %}
+    {% if not current_user.franja %}
+    <div class="alerta alerta-error">Completa tu franja horaria en <a href="{{ url_for('cuenta.ver') }}">Mi perfil</a>: mientras no la tengas, el puntaje de horario cuenta como 0.</div>
+    {% endif %}
+    <div class="panel-card">
+        {% for r in resultados %}
+        {% set p = r.publicacion %}
+        <div class="tarjeta-feed">
+            <div class="info">
+                <h3>{{ p.titulo }} {{ badge_deporte(p.deporte) }}
+                    {% if r.postulacion %}<span class="estado estado-{{ r.postulacion.estado|lower }}">Postulación {{ r.postulacion.estado|lower }}</span>{% endif %}
+                </h3>
+                <div class="datos-linea">
+                    <span><strong>{{ p.fecha_hora|fecha }}</strong></span>
+                    <span>Zona <strong>{{ p.zona.nombre }}</strong></span>
+                    <span>Nivel <strong>{{ p.nivel.nombre }}</strong></span>
+                    <span>Cupos <strong>{{ p.cupos_libres() }}</strong></span>
+                </div>
+                <div class="datos-linea"><span>Publicado por <strong>{{ p.autor.usuario }}</strong></span></div>
+            </div>
+            {{ anillo(r.compatibilidad.total) }}
+            <a href="{{ url_for('feed.detalle', id=p.id) }}" class="btn-borde">Ver detalle</a>
+        </div>
+        {% else %}
+        <div class="vacio-grande">No hay publicaciones compatibles con tu perfil por ahora.</div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

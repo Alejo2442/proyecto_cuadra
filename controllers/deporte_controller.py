@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from extensions import db
 from models.deporte import Deporte
 from models.perfil_deportivo import PerfilDeportivo
+from models.publicacion import Publicacion
 from controllers.decoradores import admin_requerido
 
 deportes_bp = Blueprint("deportes", __name__, url_prefix="/deportes")
@@ -60,8 +61,9 @@ def editar(id):
 @admin_requerido
 def eliminar(id):
     deporte = db.get_or_404(Deporte, id)
-    if deporte.niveles or PerfilDeportivo.query.filter_by(deporte_id=id).first():
-        flash("No se puede eliminar: el deporte tiene niveles o perfiles asociados", "error")
+    if deporte.niveles or PerfilDeportivo.query.filter_by(deporte_id=id).first() \
+            or Publicacion.query.filter_by(deporte_id=id).first():
+        flash("No se puede eliminar: el deporte tiene niveles, perfiles o publicaciones asociados", "error")
     else:
         db.session.delete(deporte)
         db.session.commit()

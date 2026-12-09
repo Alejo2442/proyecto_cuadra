@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import confiabilidad %}
+{% block titulo %}Historial de asistencia | Cuadra{% endblock %}
+{% block contenido %}
+<h1 class="titulo-panel">Historial de asistencia</h1>
+<p class="subtitulo">Confiabilidad = veces que se presentó ÷ veces que fue aceptado (con asistencia registrada) × 100.</p>
+
+<div class="panel-card">
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead>
+                <tr><th>Deportista</th><th>Disponible</th><th>Activo</th><th>Publicaciones</th><th>Postulaciones</th><th>Confiabilidad</th></tr>
+            </thead>
+            <tbody>
+                {% for d in deportistas %}
+                <tr>
+                    <td>
+                        <div class="con-avatar">
+                            <div class="avatar-mini">{{ d.usuario[0]|upper }}</div>
+                            <span>{{ d.usuario }}</span>
+                        </div>
+                    </td>
+                    <td>{{ 'Sí' if d.disponible else 'No' }}</td>
+                    <td>{{ 'Sí' if d.esta_activo() else 'No' }}</td>
+                    <td>{{ d.publicaciones|length }}</td>
+                    <td>{{ d.postulaciones|length }}</td>
+                    <td>{{ confiabilidad(d) }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="vacio">No hay deportistas</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

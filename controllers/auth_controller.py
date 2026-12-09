@@ -10,7 +10,7 @@ auth_bp = Blueprint("auth", __name__)
 
 
 def destino_segun_rol(usuario):
-    return url_for("usuarios.listar") if usuario.es_admin else url_for("auth.inicio")
+    return url_for("usuarios.listar") if usuario.es_admin else url_for("feed.para_ti")
 
 
 @auth_bp.route("/", methods=["GET", "POST"])
@@ -24,6 +24,8 @@ def login():
         usuario = Usuario.query.filter_by(usuario=nombre).first()
 
         if usuario and usuario.verificar_contrasena(contrasena):
+            usuario.registrar_actividad()
+            db.session.commit()
             login_user(usuario)
             return redirect(destino_segun_rol(usuario))
 
@@ -59,7 +61,7 @@ def registro():
 @auth_bp.route("/inicio")
 @login_required
 def inicio():
-    return render_template("inicio.html")
+    return redirect(destino_segun_rol(current_user))
 
 
 @auth_bp.route("/logout")
