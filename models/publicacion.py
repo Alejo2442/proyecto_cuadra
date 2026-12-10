@@ -68,11 +68,6 @@ class Publicacion(db.Model):
         self.estado = CANCELADA
         self.rechazar_pendientes()
 
-    def actualizar_estado(self):
-        if self.estado in (ABIERTA, COMPLETA) and self.ya_paso():
-            self.finalizar()
-            return True
-        return False
 
     def asistencias_pendientes(self):
         return [p for p in self.aceptadas() if p.asistio is None]
