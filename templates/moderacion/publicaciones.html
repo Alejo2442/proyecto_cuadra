@@ -5,7 +5,18 @@
 <h1 class="titulo-panel">Publicaciones</h1>
 <p class="subtitulo">Todas las publicaciones del sistema. Cancela las que tengan contenido inapropiado.</p>
 
+<form method="GET" class="panel-card">
+    <div class="campo">
+        <label for="fecha">Filtrar por fecha:</label>
+        <input type="date" name="fecha" id="fecha" value="{{ request.args.get('fecha', '') }}">
+    </div>
+    <button type="submit" class="btn-accion">Filtrar</button>
+    <a href="{{ url_for('moderacion.publicaciones') }}" class="btn-accion">Limpiar</a>
+</form>
 <div class="panel-card">
+    <div class="panel-contador">
+        <span class="texto">Total de publicaciones : {{ publicaciones|length }}</span>
+    </div>
     <div class="tabla-contenedor">
         <table class="tabla">
             <thead>

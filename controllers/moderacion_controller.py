@@ -1,4 +1,5 @@
-from flask import Blueprint, render_template, redirect, url_for, flash
+from flask import Blueprint, render_template, redirect, url_for, flash, request 
+from datetime import datetime, timedelta
 from extensions import db
 from models.usuario import Usuario
 from models.publicacion import Publicacion, FINALIZADA, CANCELADA
@@ -10,7 +11,13 @@ moderacion_bp = Blueprint("moderacion", __name__, url_prefix="/moderacion")
 @moderacion_bp.route("/publicaciones")
 @admin_requerido
 def publicaciones():
-    lista = Publicacion.query.order_by(Publicacion.fecha_hora.desc()).all()
+    fecha= request.args.get("fecha","")
+    if fecha:
+        fecha = datetime.strptime(fecha, "%Y-%m-%d")
+        consulta = Publicacion.query.filter(Publicacion.fecha_hora >= fecha)
+    else:
+        consulta = Publicacion.query
+    lista = consulta.order_by(Publicacion.fecha_hora.desc()).all()
     return render_template("moderacion/publicaciones.html", publicaciones=lista)
 
 

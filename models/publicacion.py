@@ -68,7 +68,6 @@ class Publicacion(db.Model):
         self.estado = CANCELADA
         self.rechazar_pendientes()
 
-
     def asistencias_pendientes(self):
         return [p for p in self.aceptadas() if p.asistio is None]
 
