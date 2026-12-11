@@ -83,7 +83,7 @@ Próximas mejoras planeadas: publicaciones de "busco compañero", postulaciones,
 https://cuadra-85xn.onrender.com
 
 Usuario de prueba: `admin` · Contraseña: `admin123`
-
+Usuario de prueba: `alejo_mtz` · Contraseña: `1234`
 ### 🎥 Video de demostración
 
 https://youtu.be/z20BVmVjpNI
